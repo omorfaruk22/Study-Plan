@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#0D6331"/><stop offset="0.65" stop-color="#06351E"/><stop offset="1" stop-color="#030A06"/></radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect x="24" y="24" width="976" height="976" rx="260" fill="url(#g)"/>
+  <rect x="25" y="25" width="974" height="974" rx="259" fill="none" stroke="#B8FF62" stroke-opacity=".48" stroke-width="10"/>
+  <circle cx="512" cy="464" r="310" fill="#00E676" opacity=".08"/>
+  <text x="512" y="445" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="282" font-weight="bold" letter-spacing="-24" fill="#F2FFF6">OF</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    <path d="M184 544c103-48 205-27 328 55v183c-123-82-225-103-328-55V544Z" stroke="#B8FF62" stroke-width="27"/>
+    <path d="M840 544c-103-48-205-27-328 55v183c123-82 225-103 328-55V544Z" stroke="#B8FF62" stroke-width="27"/>
+    <path d="M512 599v184" stroke="#00E676" stroke-width="25"/>
+    <path d="M275 622c58-9 116 4 170 37M749 622c-58-9-116 4-170 37" stroke="#00E676" stroke-opacity=".88" stroke-width="15"/>
+  </g>
+  <path d="M218 858h588" stroke="#00E676" stroke-opacity=".44" stroke-width="10" stroke-linecap="round"/>
+</svg>

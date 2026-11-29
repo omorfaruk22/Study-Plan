@@ -1,0 +1,32 @@
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { BrandMark } from "./BrandMark";
+import { Icon } from "./Icon";
+import { StudyIllustration } from "./StudyIllustration";
+import { Button, Panel, StatusPill } from "./Ui";
+import { colors, radii } from "../theme";
+import { googleClientIsConfigured } from "../lib/auth";
+import { isApiConfigured } from "../config";
+import type { MobileSnapshot } from "../types";
+
+type GateProps = { busy?: boolean; error?: string | null; onAuthorize: () => void; reauthorize?: boolean };
+
+function Shell({ children }: { children: React.ReactNode }) { return <LinearGradient colors={["#030A06", "#06351E", "#030A06"]} style={styles.shell}><View style={styles.glowTop} /><View style={styles.glowBottom} />{children}</LinearGradient>; }
+
+export function StartupScreen() { return <Shell><View style={styles.center}><BrandMark compact size={78} /><ActivityIndicator color={colors.primary} size="large" /><Text style={styles.loading}>আপনার ব্যক্তিগত planner প্রস্তুত হচ্ছে…</Text></View></Shell>; }
+
+export function AuthorizationGate({ busy, error, onAuthorize, reauthorize }: GateProps) {
+  const configured = isApiConfigured && googleClientIsConfigured();
+  return <Shell><View style={styles.gate}><View style={styles.brandScene}><BrandMark compact size={74} /><StudyIllustration size={132} /></View><View style={styles.intro}><StatusPill label="PRIVATE ANDROID COMPANION" tone="success" icon="lock" /><Text style={styles.title}>{reauthorize ? "আবার সুরক্ষিতভাবে সংযুক্ত করুন" : "আপনার পড়ার জায়গা, শুধু আপনার জন্য"}</Text><Text style={styles.body}>Google owner account দিয়ে অনুমোদন করুন। তারপর এই ফোনে fingerprint, face অথবা device PIN ছাড়া planner খোলা যাবে না।</Text></View><Panel style={styles.features}><Feature icon="lock" text="Server-side owner email verification" /><Feature icon="offline" text="শেষ সফল sync-এর read-only offline cache" /><Feature icon="bell" text="রুটিনের ১৫ মিনিট আগে ও সকাল ৮টার review reminder" /></Panel>{!configured && <Panel style={styles.setup}><Icon name="settings" size={20} color={colors.warning} /><View style={styles.setupCopy}><Text style={styles.setupTitle}>সংযোগ সেটআপ প্রয়োজন</Text><Text style={styles.setupBody}>এই build-এ public server URL বা Android Google Client ID দেওয়া হয়নি। mobile/.env এবং server environment আগে সেট করুন—কোনো গোপন তথ্য APK-তে দেবেন না।</Text></View></Panel>}{error && <Text style={styles.error}>{error}</Text>}<Button label={busy ? "অনুমোদন হচ্ছে…" : reauthorize ? "Google দিয়ে পুনঃসংযোগ" : "Google দিয়ে শুরু করুন"} icon="lock" onPress={onAuthorize} disabled={busy || !configured} /><Text style={styles.fine}>Omor Faruk · Personal Study Planner{`\n`}কোনো password, OAuth secret বা MongoDB credential এই app-এ নেই।</Text></View></Shell>;
+}
+
+export function LockScreen({ onUnlock, busy, error, cache }: { onUnlock: () => void; busy?: boolean; error?: string | null; cache: MobileSnapshot | null }) {
+  const synced = cache?.syncedAt ? new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(cache.syncedAt)) : null;
+  return <Shell><View style={styles.lock}><BrandMark compact size={68} /><View style={styles.lockRing}><Icon name="lock" size={36} color={colors.accent} /></View><Text style={styles.lockTitle}>Planner লক করা আছে</Text><Text style={styles.lockBody}>চালিয়ে যেতে fingerprint, face অথবা আপনার ফোনের PIN দিয়ে পরিচয় নিশ্চিত করুন।</Text>{synced && <StatusPill label={`শেষ sync: ${synced}`} tone="muted" icon="offline" />}{error && <Text style={styles.error}>{error}</Text>}<Button label={busy ? "যাচাই হচ্ছে…" : "Unlock করুন"} icon="lock" onPress={onUnlock} disabled={busy} /><Pressable onPress={onUnlock} style={styles.smallUnlock}><Text style={styles.smallUnlockText}>Device credential ব্যবহার করুন</Text></Pressable></View></Shell>;
+}
+
+function Feature({ icon, text }: { icon: Parameters<typeof Icon>[0]["name"]; text: string }) { return <View style={styles.feature}><View style={styles.featureIcon}><Icon name={icon} size={18} color={colors.primary} /></View><Text style={styles.featureText}>{text}</Text></View>; }
+
+const styles = StyleSheet.create({
+  shell: { flex: 1, padding: 25, justifyContent: "center", overflow: "hidden" }, glowTop: { position: "absolute", width: 310, height: 310, borderRadius: 155, right: -120, top: -115, backgroundColor: "rgba(0,230,118,0.15)" }, glowBottom: { position: "absolute", width: 270, height: 270, borderRadius: 135, left: -150, bottom: -120, backgroundColor: "rgba(184,255,98,0.08)" }, center: { alignItems: "center", gap: 20 }, loading: { color: colors.textMuted, fontSize: 13 }, gate: { gap: 18, maxWidth: 430, alignSelf: "center", width: "100%" }, brandScene: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 93 }, intro: { gap: 10 }, title: { color: colors.text, fontSize: 30, fontWeight: "900", letterSpacing: -0.9, lineHeight: 36 }, body: { color: colors.textMuted, fontSize: 14, lineHeight: 22 }, features: { gap: 12 }, feature: { flexDirection: "row", gap: 10, alignItems: "center" }, featureIcon: { width: 35, height: 35, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,230,118,0.08)" }, featureText: { flex: 1, color: colors.textMuted, fontSize: 12, lineHeight: 17 }, setup: { flexDirection: "row", gap: 10, padding: 13, backgroundColor: "rgba(255,209,102,0.06)", borderColor: "rgba(255,209,102,0.22)" }, setupCopy: { flex: 1, gap: 4 }, setupTitle: { color: colors.warning, fontSize: 13, fontWeight: "800" }, setupBody: { color: colors.textMuted, fontSize: 12, lineHeight: 18 }, error: { color: colors.danger, fontSize: 13, textAlign: "center", lineHeight: 19 }, fine: { color: colors.textSubtle, fontSize: 10, textAlign: "center", lineHeight: 16 }, lock: { maxWidth: 390, width: "100%", alignSelf: "center", alignItems: "center", gap: 15 }, lockRing: { width: 88, height: 88, borderRadius: 44, borderWidth: 1, borderColor: "rgba(184,255,98,0.44)", backgroundColor: "rgba(0,230,118,0.10)", alignItems: "center", justifyContent: "center", marginTop: 4 }, lockTitle: { color: colors.text, fontSize: 25, fontWeight: "900" }, lockBody: { color: colors.textMuted, fontSize: 14, lineHeight: 22, textAlign: "center", maxWidth: 300 }, smallUnlock: { minHeight: 28, justifyContent: "center", paddingHorizontal: 10 }, smallUnlockText: { color: colors.primary, fontWeight: "700", fontSize: 12 },
+});

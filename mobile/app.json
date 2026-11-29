@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Omor Faruk",
+    "slug": "omor-faruk-study-planner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": ["omorfarukstudy", "com.omorfaruk.personalstudyplanner"],
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#030A06"
+    },
+    "android": {
+      "package": "com.omorfaruk.personalstudyplanner",
+      "versionCode": 1,
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#06351E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": "আপনার ব্যক্তিগত study planner খুলতে পরিচয় নিশ্চিত করুন।"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "আপনার ব্যক্তিগত study planner খুলতে পরিচয় নিশ্চিত করুন।"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#00E676",
+          "defaultChannel": "study-reminders"
+        }
+      ]
+    ]
+  }
+}
