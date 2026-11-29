@@ -128,7 +128,7 @@ function parseJwtPayload(idToken: string): Record<string, unknown> | null {
 async function verifyGoogleOwnerToken(idToken: string, expectedNonce: string) {
   const expectedAudience = googleAndroidClientId();
   const owner = configuredOwnerEmail();
-  if (!expectedAudience || !owner || !validOpaqueValue(idToken)) return null;
+  if (!expectedAudience || !owner || !validIdToken(idToken)) return null;
 
   let response: Response;
   try {
