@@ -6,12 +6,12 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": ["omorfarukstudy", "com.omorfaruk.personalstudyplanner"],
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#030A06"
+      "backgroundColor": "#F6F3E9"
     },
     "android": {
       "package": "com.omorfaruk.personalstudyplanner",
@@ -24,7 +24,7 @@
         "RECEIVE_BOOT_COMPLETED"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#06351E",
+        "backgroundColor": "#EDF3E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -50,7 +50,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#00E676",
+          "color": "#08784A",
           "defaultChannel": "study-reminders"
         }
       ]

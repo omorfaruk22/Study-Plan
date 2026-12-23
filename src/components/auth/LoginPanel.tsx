@@ -1,32 +1,40 @@
 import { signIn } from "@/auth";
-import { BookOpen, Chrome } from "lucide-react";
+import { BookOpen, Chrome, ShieldCheck } from "lucide-react";
 import AdminLoginForm from "@/components/auth/AdminLoginForm";
 
 export default function LoginPanel() {
   const adminLoginEnabled = Boolean(process.env.OWNER_PASSWORD);
 
   return (
-    <main className="login-stage relative isolate grid min-h-[calc(100vh-72px)] place-items-center overflow-hidden py-10 sm:py-12">
-      <div className="container relative z-10 grid w-full place-items-center">
-        <section className="login-panel card w-full max-w-md p-6 animate-rise sm:p-8">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-green-200 text-green-900">
-            <BookOpen size={27} />
+    <main className="atlas-login-stage">
+      <section className="atlas-login-layout" aria-labelledby="owner-login-title">
+        <aside className="atlas-login-story">
+          <div>
+            <span className="atlas-login-story-mark"><BookOpen size={26} /></span>
+            <h1>তোমার পড়ার<br />নিজস্ব জায়গা।</h1>
+            <p>রুটিন, লক্ষ্য, study log ও deadline—সব বাস্তব data এক জায়গায়, শুধু তোমার জন্য।</p>
           </div>
-          <h1 className="mt-4 text-center text-2xl font-extrabold text-green-950">Owner Login</h1>
+          <small><ShieldCheck size={13} /> অনুমোদিত owner ছাড়া এই workspace-এর data দেখা বা পরিবর্তন করা যায় না।</small>
+        </aside>
+
+        <div className="atlas-login-card">
+          <span>Private workspace</span>
+          <h2 id="owner-login-title">Owner Login</h2>
+          <p>তোমার পছন্দের নিরাপদ sign-in পদ্ধতি বেছে নাও।</p>
 
           <AdminLoginForm enabled={adminLoginEnabled} />
 
+          <div className="atlas-login-divider"><span>অথবা</span></div>
           <form action={async () => {
             "use server";
             await signIn("google", { redirectTo: "/manage" });
-          }} className="mt-4">
-            <button aria-label="Sign in with Google" className="btn btn-plain w-full border-green-500/25">
-              <Chrome size={19} aria-hidden="true" />
+          }}>
+            <button aria-label="Google দিয়ে সাইন ইন করুন" className="atlas-google-button inline-flex items-center justify-center gap-2" type="submit">
+              <Chrome size={18} aria-hidden="true" /> Google দিয়ে সাইন ইন করুন
             </button>
           </form>
-
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

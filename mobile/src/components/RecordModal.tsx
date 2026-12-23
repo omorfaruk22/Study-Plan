@@ -15,7 +15,7 @@ type Field = { key: string; label: string; hint?: string; multiline?: boolean; n
 const fields: Record<OwnerCollection, Field[]> = {
   subjects: [
     { key: "name", label: "বিষয়ের নাম" }, { key: "category", label: "বিভাগ / category" },
-    { key: "code", label: "কোড (ঐচ্ছিক)" }, { key: "color", label: "রঙের hex (ঐচ্ছিক)", hint: "যেমন #00E676" },
+    { key: "code", label: "কোড (ঐচ্ছিক)" }, { key: "color", label: "রঙের hex (ঐচ্ছিক)", hint: "যেমন #08784A" },
   ],
   weekly_routine: [
     { key: "day", label: "দিন" , hint: "যেমন সোমবার বা প্রতিদিন" }, { key: "start_time", label: "শুরুর সময়", hint: "24-hour, যেমন 14:30" },
@@ -129,5 +129,25 @@ export function RecordModal({ visible, collection, record, onClose, title }: Pro
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.72)", justifyContent: "flex-end" }, keyboard: { maxHeight: "94%" }, sheet: { backgroundColor: "#07150C", borderTopLeftRadius: 30, borderTopRightRadius: 30, borderWidth: 1, borderColor: "rgba(0,230,118,0.26)", paddingHorizontal: 18, paddingBottom: 24, maxHeight: "94%" }, grabber: { width: 38, height: 4, borderRadius: 2, backgroundColor: "rgba(154,197,168,0.45)", alignSelf: "center", marginVertical: 11 }, heading: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 }, title: { color: colors.text, fontWeight: "800", fontSize: 19 }, subtitle: { color: colors.textMuted, fontSize: 11, marginTop: 4, maxWidth: 270 }, close: { height: 36, width: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(154,197,168,0.08)" }, form: { gap: 13, paddingTop: 14, paddingBottom: 4 }, field: { gap: 6 }, label: { color: colors.textMuted, fontSize: 12, fontWeight: "700" }, subjectChoices: { gap: 8, paddingRight: 10 }, subjectChoice: { minHeight: 35, paddingHorizontal: 11, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, justifyContent: "center", backgroundColor: "rgba(154,197,168,0.05)" }, subjectChoiceActive: { backgroundColor: "rgba(0,230,118,0.16)", borderColor: colors.primary }, choiceDisabled: { opacity: 0.45 }, subjectChoiceText: { color: colors.textMuted, fontSize: 11, fontWeight: "700" }, subjectChoiceTextActive: { color: colors.primary }, input: { color: colors.text, fontSize: 14, backgroundColor: "#0A2112", borderWidth: 1, borderColor: "rgba(0,230,118,0.20)", borderRadius: radii.small, minHeight: 45, paddingHorizontal: 13, paddingVertical: 10 }, textarea: { minHeight: 94, textAlignVertical: "top" }, error: { color: colors.danger, fontSize: 13, lineHeight: 19 }, actions: { gap: 9, marginTop: 4 },
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: "flex-end" },
+  keyboard: { maxHeight: "94%" },
+  sheet: { backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: "#C8DDC9", paddingHorizontal: 18, paddingBottom: 24, maxHeight: "94%" },
+  grabber: { width: 40, height: 4, borderRadius: 2, backgroundColor: "#A5B9A9", alignSelf: "center", marginVertical: 11 },
+  heading: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 },
+  title: { color: colors.text, fontWeight: "900", fontSize: 19, letterSpacing: -0.25 },
+  subtitle: { color: colors.textMuted, fontSize: 11, marginTop: 4, maxWidth: 270, lineHeight: 16 },
+  close: { height: 36, width: 36, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: colors.panelStrong, borderWidth: 1, borderColor: colors.border },
+  form: { gap: 13, paddingTop: 14, paddingBottom: 4 },
+  field: { gap: 6 },
+  label: { color: colors.textMuted, fontSize: 12, fontWeight: "800" },
+  subjectChoices: { gap: 8, paddingRight: 10 },
+  subjectChoice: { minHeight: 35, paddingHorizontal: 11, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, justifyContent: "center", backgroundColor: colors.paperWarm },
+  subjectChoiceActive: { backgroundColor: colors.accentSoft, borderColor: colors.primary },
+  choiceDisabled: { opacity: 0.45 },
+  subjectChoiceText: { color: colors.textMuted, fontSize: 11, fontWeight: "700" },
+  subjectChoiceTextActive: { color: colors.primaryDeep },
+  input: { color: colors.text, fontSize: 14, backgroundColor: "#FFFEFA", borderWidth: 1, borderColor: colors.border, borderRadius: radii.small, minHeight: 45, paddingHorizontal: 13, paddingVertical: 10 },
+  textarea: { minHeight: 94, textAlignVertical: "top" },
+  error: { color: colors.danger, fontSize: 13, lineHeight: 19 },
+  actions: { gap: 9, marginTop: 4 },
 });

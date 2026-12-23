@@ -5,6 +5,7 @@ import { colors } from "../theme";
 
 type Props = { children: ReactNode; scroll?: boolean; contentStyle?: StyleProp<ViewStyle>; style?: StyleProp<ViewStyle> };
 
+/** Shared light paper canvas for every authenticated mobile desk. */
 export function ScreenFrame({ children, scroll = true, contentStyle, style }: Props) {
   const body = scroll ? (
     <ScrollView contentContainerStyle={[styles.content, contentStyle]} showsVerticalScrollIndicator={false} bounces>
@@ -12,17 +13,23 @@ export function ScreenFrame({ children, scroll = true, contentStyle, style }: Pr
     </ScrollView>
   ) : <View style={[styles.content, contentStyle]}>{children}</View>;
   return (
-    <LinearGradient colors={[colors.background, "#041108", colors.background]} style={[styles.frame, style]}>
+    <LinearGradient colors={[colors.background, colors.backgroundRaised, colors.background]} style={[styles.frame, style]}>
+      <View pointerEvents="none" style={styles.topWash} />
       <View pointerEvents="none" style={styles.orbOne} />
       <View pointerEvents="none" style={styles.orbTwo} />
+      <View pointerEvents="none" style={styles.ruleOne} />
+      <View pointerEvents="none" style={styles.ruleTwo} />
       {body}
     </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  frame: { flex: 1, overflow: "hidden" },
-  content: { paddingTop: Platform.select({ android: 18, default: 14 }), paddingHorizontal: 18, paddingBottom: 120, gap: 16 },
-  orbOne: { position: "absolute", width: 320, height: 320, borderRadius: 160, right: -170, top: -115, backgroundColor: "rgba(0,230,118,0.09)" },
-  orbTwo: { position: "absolute", width: 230, height: 230, borderRadius: 115, left: -150, bottom: 60, backgroundColor: "rgba(184,255,98,0.05)" },
+  frame: { flex: 1, overflow: "hidden", backgroundColor: colors.background },
+  content: { paddingTop: Platform.select({ android: 16, default: 14 }), paddingHorizontal: 17, paddingBottom: 124, gap: 19 },
+  topWash: { position: "absolute", top: 0, left: 0, right: 0, height: 190, backgroundColor: "rgba(184,235,112,0.12)" },
+  orbOne: { position: "absolute", width: 260, height: 260, borderRadius: 130, right: -150, top: -70, backgroundColor: "rgba(8,120,74,0.08)" },
+  orbTwo: { position: "absolute", width: 230, height: 230, borderRadius: 115, left: -145, bottom: 80, backgroundColor: "rgba(184,235,112,0.10)" },
+  ruleOne: { position: "absolute", top: 226, left: 0, right: 0, height: 1, backgroundColor: "rgba(8,120,74,0.045)" },
+  ruleTwo: { position: "absolute", top: 488, left: 0, right: 0, height: 1, backgroundColor: "rgba(8,120,74,0.035)" },
 });

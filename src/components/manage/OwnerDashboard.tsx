@@ -4,29 +4,35 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
-  BarChart3,
   BookOpen,
-  CalendarClock,
   CalendarDays,
-  Check,
-  ChevronDown,
+  CheckCircle2,
   ChevronRight,
-  CirclePlay,
-  Clock3,
   GraduationCap,
   NotebookPen,
-  Plus,
-  Settings,
   Sparkles,
-  type LucideIcon,
+  Target,
 } from "lucide-react";
 import PlannerSettingsPanel from "@/components/manage/PlannerSettingsPanel";
 import { formatMinutes, subjectLabel } from "@/components/manage/analytics/chart-utils";
-import { addDaysToDateKey, formatTimeRange, getDhakaDateKey, getDhakaRoutineClock, getDhakaWeekdayForDateKey, routineMatchesDay, routineTimeToMinutes, type DhakaRoutineClock } from "@/lib/routine-time";
+import {
+  addDaysToDateKey,
+  formatTimeRange,
+  getDhakaDateKey,
+  getDhakaRoutineClock,
+  getDhakaWeekdayForDateKey,
+  routineMatchesDay,
+  routineTimeToMinutes,
+  type DhakaRoutineClock,
+} from "@/lib/routine-time";
 import { resolveStudyTrack } from "@/lib/study-track";
-import type { OwnerWorkspaceData, RoutineItem, StudyLog, StudyTask } from "@/lib/types";
+import type { RoutineItem, StudyLog, StudyTask, Subject } from "@/lib/types";
 
-type OwnerDashboardProps = OwnerWorkspaceData & {
+type OwnerDashboardProps = {
+  routine: RoutineItem[];
+  logs: StudyLog[];
+  tasks: StudyTask[];
+  subjects: Subject[];
   selectedDate: string;
   busy: boolean;
   onRestored: () => Promise<void>;
@@ -34,18 +40,15 @@ type OwnerDashboardProps = OwnerWorkspaceData & {
   onCompleteTask: (task: StudyTask) => Promise<boolean>;
 };
 
-type StatCard = {
-  label: string;
-  value: string;
-  detail: string;
-  icon: LucideIcon;
-  tone: "subjects" | "time" | "progress" | "streak";
-};
-
+type TaskFilter = "today" | "upcoming" | "all";
 type UpcomingItem = RoutineItem & { dateKey: string; dayOffset: number };
-type PlanEntry =
-  | { kind: "task"; item: StudyTask }
-  | { kind: "routine"; item: RoutineItem };
+
+const quotes = [
+  "ছোট ছোট নিয়মিত অগ্রগতি—একদিন বড় পরিবর্তনে রূপ নেয়।",
+  "আজকের মনোযোগই আগামীকালের আত্মবিশ্বাস।",
+  "পরিকল্পনা পথ দেখায়, অভ্যাস পথ তৈরি করে।",
+  "সঠিক দিকের ধীর পদক্ষেপও থেমে থাকার চেয়ে শক্তিশালী।",
+];
 
 function isTaskDone(task: StudyTask) {
   return task.status === "সম্পন্ন" || task.status === "জমা হয়েছে";
@@ -55,32 +58,13 @@ function dateFromKey(value: string) {
   return new Date(`${value}T12:00:00Z`);
 }
 
-function greeting(minutes: number) {
-  if (minutes < 12 * 60) return { lead: "Good", accent: "Morning!" };
-  if (minutes < 17 * 60) return { lead: "Good", accent: "Afternoon!" };
-  return { lead: "Good", accent: "Evening!" };
+function dateDifference(from: string, to: string) {
+  return Math.round((dateFromKey(to).getTime() - dateFromKey(from).getTime()) / 86_400_000);
 }
 
-function dateLabel(value: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) {
-  if (!value) return "—";
-  return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(dateFromKey(value));
-}
-
-function taskProgress(tasks: StudyTask[]) {
-  if (!tasks.length) return null;
-  return Math.round(tasks.filter(isTaskDone).length / tasks.length * 100);
-}
-
-function buildStudySeries(logs: StudyLog[], today: string, days: number) {
-  if (!today) return [];
-  const totals = new Map<string, number>();
-  for (const log of logs) {
-    totals.set(log.study_date, (totals.get(log.study_date) || 0) + Math.max(0, Number(log.actual_minutes) || 0));
-  }
-  return Array.from({ length: days }, (_, index) => {
-    const date = addDaysToDateKey(today, index - (days - 1));
-    return { date, minutes: totals.get(date) || 0 };
-  });
+function dateLabel(value: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) {
+  if (!value) return "তারিখ বেছে নিন";
+  return new Intl.DateTimeFormat("bn-BD", { ...options, timeZone: "UTC" }).format(dateFromKey(value));
 }
 
 function sortRoutineItems(first: RoutineItem, second: RoutineItem) {
@@ -95,9 +79,7 @@ function sortRoutineItems(first: RoutineItem, second: RoutineItem) {
 function getRoutineForDate(routine: RoutineItem[], dateKey: string) {
   const day = getDhakaWeekdayForDateKey(dateKey);
   if (!day) return [];
-  return routine
-    .filter((item) => routineMatchesDay(item.day, day))
-    .sort(sortRoutineItems);
+  return routine.filter((item) => routineMatchesDay(item.day, day)).sort(sortRoutineItems);
 }
 
 function getUpcomingRoutine(routine: RoutineItem[], clock: DhakaRoutineClock | null, today: string) {
@@ -114,93 +96,32 @@ function getUpcomingRoutine(routine: RoutineItem[], clock: DhakaRoutineClock | n
       occurrences.push({ ...item, dateKey, dayOffset: offset });
     }
   }
-  return occurrences
-    .sort((first, second) => {
-      if (first.dayOffset !== second.dayOffset) return first.dayOffset - second.dayOffset;
-      return sortRoutineItems(first, second);
-    })
-    .slice(0, 4);
+  return occurrences.sort((first, second) => first.dayOffset - second.dayOffset || sortRoutineItems(first, second)).slice(0, 4);
 }
 
-function ProgressRing({ progress }: { progress: number | null }) {
-  const circumference = 2 * Math.PI * 56;
-  const offset = progress === null ? circumference : circumference - (circumference * progress / 100);
-  return (
-    <div className="planner-progress-ring" style={{ "--ring-offset": offset } as CSSProperties}>
-      <svg viewBox="0 0 140 140" role="img" aria-label={progress === null ? "No task progress data" : `${progress}% task progress`}>
-        <defs>
-          <linearGradient id="planner-progress-gradient" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="#00ff73" />
-            <stop offset="100%" stopColor="#a3ff42" />
-          </linearGradient>
-          <filter id="planner-progress-glow"><feGaussianBlur stdDeviation="2.8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-        <circle cx="70" cy="70" r="56" className="planner-progress-track" />
-        {progress !== null && <circle cx="70" cy="70" r="56" className="planner-progress-value" strokeDasharray={circumference} filter="url(#planner-progress-glow)" />}
-      </svg>
-      <div>
-        <strong>{progress === null ? "—" : `${progress}%`}</strong>
-        <span>{progress === null ? "No task data" : "Completed"}</span>
-      </div>
-    </div>
-  );
+function ProgressRing({ percent }: { percent: number | null }) {
+  const normalized = percent === null ? 0 : Math.min(100, Math.max(0, percent));
+  return <div className="atlas-progress-ring" style={{ "--progress": `${normalized * 3.6}deg` } as CSSProperties} aria-label={percent === null ? "কোনো task progress নেই" : `${Math.round(normalized)}% কাজ সম্পন্ন`}><strong>{percent === null ? "—" : Math.round(normalized)}<small>{percent === null ? "" : "%"}</small></strong><span>{percent === null ? "No tasks" : "complete"}</span></div>;
 }
 
-function StudyHistoryChart({ series }: { series: { date: string; minutes: number }[] }) {
-  const hasData = series.some((item) => item.minutes > 0);
-  if (!hasData) {
-    return <div className="planner-chart-empty"><BarChart3 size={23} /><strong>এখনো কোনো study history নেই</strong><span>পড়ার session save হলে এখানে live progress chart দেখা যাবে।</span></div>;
-  }
+function taskTone(task: StudyTask, today: string) {
+  if (isTaskDone(task)) return "done";
+  if (!task.due_date) return "open";
+  const days = dateDifference(today, task.due_date);
+  return days < 0 ? "late" : days === 0 ? "today" : days <= 2 ? "soon" : "open";
+}
 
-  const width = 650;
-  const height = 210;
-  const padding = { top: 18, right: 14, bottom: 34, left: 34 };
-  const chartWidth = width - padding.left - padding.right;
-  const chartHeight = height - padding.top - padding.bottom;
-  const max = Math.max(...series.map((item) => item.minutes), 1);
-  const points = series.map((item, index) => {
-    const x = padding.left + chartWidth * index / Math.max(1, series.length - 1);
-    const y = padding.top + chartHeight - (item.minutes / max * chartHeight);
-    return { ...item, x, y };
-  });
-  const line = points.map((point) => `${point.x},${point.y}`).join(" ");
-  const area = `M ${points[0].x},${padding.top + chartHeight} L ${points.map((point) => `${point.x},${point.y}`).join(" L ")} L ${points[points.length - 1].x},${padding.top + chartHeight} Z`;
-  const labels = Array.from(new Set(
-    Array.from({ length: Math.min(5, points.length) }, (_, index) => Math.round(index * (points.length - 1) / Math.max(1, Math.min(5, points.length) - 1))),
-  )).map((index) => points[index]);
-
-  return (
-    <div className="planner-chart-wrap">
-      <svg viewBox={`0 0 ${width} ${height}`} className="planner-history-chart" role="img" aria-label={`Actual study time over the last ${series.length} days`}>
-        <defs>
-          <linearGradient id="planner-area-gradient" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#00e676" stopOpacity=".4" />
-            <stop offset="100%" stopColor="#00e676" stopOpacity="0" />
-          </linearGradient>
-          <filter id="planner-line-glow"><feGaussianBlur stdDeviation="2" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-        {[0.25, 0.5, 0.75, 1].map((level) => {
-          const y = padding.top + chartHeight - chartHeight * level;
-          return <line key={level} x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="planner-chart-grid" />;
-        })}
-        <path d={area} fill="url(#planner-area-gradient)" />
-        <polyline points={line} className="planner-chart-line" filter="url(#planner-line-glow)" />
-        {points.map((point) => (
-          <g key={point.date}>
-            <title>{`${dateLabel(point.date)}: ${formatMinutes(point.minutes)}`}</title>
-            {point.minutes > 0 && <circle cx={point.x} cy={point.y} r="4.1" className="planner-chart-point" />}
-          </g>
-        ))}
-        {labels.map((point) => <text key={point.date} x={point.x} y={height - 10} textAnchor="middle" className="planner-chart-label">{dateLabel(point.date)}</text>)}
-      </svg>
-    </div>
-  );
+function taskDateLabel(task: StudyTask, today: string) {
+  if (isTaskDone(task)) return "Done";
+  if (!task.due_date) return "No date";
+  const days = dateDifference(today, task.due_date);
+  return days < 0 ? `${Math.abs(days)}d late` : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`;
 }
 
 export default function OwnerDashboard({ routine, logs, tasks, subjects, selectedDate, busy, onRestored, onReviewed, onCompleteTask }: OwnerDashboardProps) {
   const [clock, setClock] = useState<DhakaRoutineClock | null>(null);
   const [today, setToday] = useState("");
-  const [chartDays, setChartDays] = useState<7 | 30>(30);
+  const [taskFilter, setTaskFilter] = useState<TaskFilter>("today");
 
   useEffect(() => {
     const update = () => {
@@ -213,179 +134,103 @@ export default function OwnerDashboard({ routine, logs, tasks, subjects, selecte
     return () => window.clearInterval(interval);
   }, []);
 
-  const welcomeGreeting = clock ? greeting(clock.minutes) : { lead: "Welcome", accent: "back!" };
-  const progress = taskProgress(tasks);
-  const studyToday = logs
-    .filter((log) => Boolean(today) && log.study_date === today)
-    .reduce((total, log) => total + Math.max(0, Number(log.actual_minutes) || 0), 0);
-  const savedStudyTotals = useMemo(() => {
+  const savedTotals = useMemo(() => {
     const totals = { academic: 0, duet: 0, total: 0 };
-    for (const log of logs) {
+    logs.forEach((log) => {
       const minutes = Math.max(0, Number(log.actual_minutes) || 0);
       totals.total += minutes;
       const track = resolveStudyTrack(log, subjects);
       if (track === "academic") totals.academic += minutes;
-      if (track === "duet_department" || track === "duet_non_department") totals.duet += minutes;
-    }
+      else totals.duet += minutes;
+    });
     return totals;
   }, [logs, subjects]);
-  const studySeries = useMemo(() => buildStudySeries(logs, today, chartDays), [chartDays, logs, today]);
-  const planTasks = useMemo(() => tasks.filter((task) => task.due_date === selectedDate), [selectedDate, tasks]);
+
   const selectedRoutine = useMemo(() => getRoutineForDate(routine, selectedDate), [routine, selectedDate]);
-  const planEntries = useMemo<PlanEntry[]>(() => [
-    ...planTasks.map((item) => ({ kind: "task" as const, item })),
-    ...selectedRoutine.map((item) => ({ kind: "routine" as const, item })),
-  ].slice(0, 4), [planTasks, selectedRoutine]);
+  const completedSelectedTasks = useMemo(() => tasks.filter((task) => task.due_date === selectedDate && isTaskDone(task)).length, [selectedDate, tasks]);
+  const selectedTasks = useMemo(() => tasks.filter((task) => task.due_date === selectedDate), [selectedDate, tasks]);
+  // Routine entries have no completion field in the saved schema, so progress
+  // is calculated only from actual task records instead of inventing status.
+  const selectedPlanTotal = selectedTasks.length;
+  const selectedPlanDone = completedSelectedTasks;
+  const selectedPlanPercent = selectedPlanTotal ? Math.round((selectedPlanDone / selectedPlanTotal) * 100) : null;
+  const todayMinutes = useMemo(() => logs.filter((log) => log.study_date === today).reduce((sum, log) => sum + Math.max(0, Number(log.actual_minutes) || 0), 0), [logs, today]);
+  const weekStats = useMemo(() => {
+    if (!today) return { minutes: 0, sessions: 0, days: [] as { date: string; minutes: number }[] };
+    const days = Array.from({ length: 7 }, (_, index) => addDaysToDateKey(today, index - 6));
+    const map = new Map(days.map((date) => [date, 0]));
+    logs.forEach((log) => { if (map.has(log.study_date)) map.set(log.study_date, (map.get(log.study_date) || 0) + Math.max(0, Number(log.actual_minutes) || 0)); });
+    return { minutes: [...map.values()].reduce((sum, value) => sum + value, 0), sessions: logs.filter((log) => map.has(log.study_date)).length, days: [...map.entries()].map(([date, minutes]) => ({ date, minutes })) };
+  }, [logs, today]);
+  const queue = useMemo(() => tasks.filter((task) => {
+    if (isTaskDone(task)) return false;
+    if (taskFilter === "all") return true;
+    if (!task.due_date) return taskFilter === "today";
+    const days = today ? dateDifference(today, task.due_date) : 0;
+    return taskFilter === "today" ? days <= 0 : days >= 1;
+  }).sort((first, second) => (first.due_date || "9999-12-31").localeCompare(second.due_date || "9999-12-31")).slice(0, 5), [taskFilter, tasks, today]);
   const upcoming = useMemo(() => getUpcomingRoutine(routine, clock, today), [clock, routine, today]);
-
-  const subjectStudyTimes = useMemo(() => {
+  const currentRoutine = useMemo(() => {
+    if (!clock) return null;
+    return routine.filter((item) => routineMatchesDay(item.day, clock.day)).sort(sortRoutineItems).find((item) => {
+      const start = routineTimeToMinutes(item.start_time); const end = routineTimeToMinutes(item.end_time);
+      return start !== null && end !== null && start !== end && (start < end ? clock.minutes >= start && clock.minutes < end : clock.minutes >= start || clock.minutes < end);
+    }) || null;
+  }, [clock, routine]);
+  const recentLogs = useMemo(() => logs.slice().sort((first, second) => `${second.study_date}-${second.id}`.localeCompare(`${first.study_date}-${first.id}`)).slice(0, 4), [logs]);
+  const topSubjects = useMemo(() => {
     const totals = new Map<string, number>();
-    for (const log of logs) {
-      const minutes = Math.max(0, Number(log.actual_minutes) || 0);
-      if (!minutes) continue;
-      const label = subjectLabel(subjects, log.subject_id, log.subject_name);
-      totals.set(label, (totals.get(label) || 0) + minutes);
-    }
-    return [...totals.entries()]
-      .map(([name, minutes]) => ({ name, minutes }))
-      .sort((first, second) => second.minutes - first.minutes || first.name.localeCompare(second.name))
-      .slice(0, 4);
+    logs.forEach((log) => { const minutes = Math.max(0, Number(log.actual_minutes) || 0); if (minutes) { const name = subjectLabel(subjects, log.subject_id, log.subject_name); totals.set(name, (totals.get(name) || 0) + minutes); } });
+    return [...totals.entries()].map(([label, minutes]) => ({ label, minutes })).sort((a, b) => b.minutes - a.minutes || a.label.localeCompare(b.label)).slice(0, 3);
   }, [logs, subjects]);
-
-  const stats: StatCard[] = [
-    { label: "Total Subjects", value: String(subjects.length), detail: subjects.length ? "Live subject list" : "No subjects yet", icon: BookOpen, tone: "subjects" },
-    { label: "Academic Study", value: formatMinutes(savedStudyTotals.academic), detail: savedStudyTotals.academic ? "All saved academic logs" : "No saved academic session", icon: NotebookPen, tone: "time" },
-    { label: "DUET Study", value: formatMinutes(savedStudyTotals.duet), detail: savedStudyTotals.duet ? "Department + Non-Department" : "No saved DUET session", icon: GraduationCap, tone: "progress" },
-    { label: "Total Study Time", value: formatMinutes(savedStudyTotals.total), detail: studyToday > 0 ? `Today: ${formatMinutes(studyToday)}` : "All saved study logs", icon: Clock3, tone: "streak" },
+  const quote = quotes[(dateFromKey(selectedDate || today || "2000-01-01").getUTCDate() + logs.length) % quotes.length];
+  const deskSnapshots = [
+    {
+      label: "নির্বাচিত দিনের কাজ",
+      value: selectedPlanTotal ? `${selectedPlanDone}/${selectedPlanTotal}` : "কোনো task নেই",
+      detail: selectedPlanTotal ? "সম্পন্ন / মোট সেভ করা task" : "এই দিনের জন্য task পাওয়া যায়নি",
+      href: "/manage/tasks",
+      tone: "green",
+    },
+    {
+      label: "আজকের focused time",
+      value: formatMinutes(todayMinutes),
+      detail: "আজ সেভ হওয়া বাস্তব সময়",
+      href: "/manage/academic",
+      tone: "lime",
+    },
+    {
+      label: "এই সপ্তাহের sessions",
+      value: `${weekStats.sessions}টি session`,
+      detail: `${formatMinutes(weekStats.minutes)} সেভ করা সময়`,
+      href: "/manage/progress",
+      tone: "orange",
+    },
   ];
 
-  return (
-    <div className="planner-dashboard">
-      <section className="planner-welcome" aria-labelledby="planner-welcome-title">
-        <div className="planner-welcome-copy">
-          <p><Sparkles size={16} /> Personal daily study planner</p>
-          <div className="planner-welcome-title-row">
-            <span className="planner-welcome-wave" aria-hidden="true">👋</span>
-            <h1 id="planner-welcome-title"><span>{welcomeGreeting.lead}</span> <em>{welcomeGreeting.accent}</em></h1>
-          </div>
-          <span>Stay focused, study hard, and achieve your dreams.</span>
-        </div>
-        <div className="planner-welcome-quote">Dream Big…<br /><strong>Study Hard…</strong></div>
-      </section>
+  return <div className="atlas-dashboard">
+    <section className="atlas-welcome" aria-labelledby="atlas-welcome-title">
+      <div><p className="atlas-eyebrow"><Sparkles size={15} /> {clock?.day || "সময় লোড হচ্ছে"} · Dhaka</p><h1 id="atlas-welcome-title">আবার শুরু করা যাক।</h1><p>{dateLabel(selectedDate)} · তোমার বাস্তব study plan এখানেই গুছানো আছে।</p></div>
+      <div className="atlas-welcome-quote"><span>“</span><blockquote>{quote}</blockquote><small>— StudyPlan</small></div>
+    </section>
 
-      <section className="planner-stat-grid" aria-label="Live study overview">
-        {stats.map(({ label, value, detail, icon: Icon, tone }) => (
-          <article key={label} className={`planner-stat-card stat-${tone}`}>
-            <span className="planner-stat-icon"><Icon size={25} /></span>
-            <div><strong>{value}</strong><p>{label}</p><small>{detail}</small></div>
-            <i className="planner-stat-spark" aria-hidden="true" />
-          </article>
-        ))}
-      </section>
+    <section className="atlas-overview" aria-label="Selected day overview">
+      <article className="atlas-overview-progress"><header><div><p>Selected day</p><h2>আজকের অগ্রগতি</h2></div><Link href="/manage/progress">Details <ArrowRight size={14} /></Link></header><div className="atlas-overview-progress-content"><ProgressRing percent={selectedPlanPercent} /><div><strong>{selectedPlanDone} <small>/ {selectedPlanTotal} item complete</small></strong><p>{selectedPlanTotal ? `${selectedPlanPercent}% কাজ শেষ হয়েছে` : "এই দিনের জন্য এখনো কোনো item নেই"}</p><div className="atlas-mini-bars"><span style={{ width: `${Math.min(100, selectedPlanPercent || 0)}%` }} /></div></div></div></article>
+      <article className="atlas-overview-card atlas-overview-focus"><span><Target size={18} /></span><p>এখন ফোকাস</p><h2>{currentRoutine?.title || upcoming[0]?.title || "একটি লক্ষ্য বেছে নাও"}</h2><small>{currentRoutine ? `${formatTimeRange(currentRoutine.start_time, currentRoutine.end_time)} · চলছে এখন` : upcoming[0] ? `${dateLabel(upcoming[0].dateKey, { day: "numeric", month: "short" })} · ${formatTimeRange(upcoming[0].start_time, upcoming[0].end_time)}` : "রুটিন বা কাজ থেকে শুরু করা যায়"}</small><Link href={currentRoutine || upcoming[0] ? "/manage/routine" : "/manage/tasks"}>Open focus <ChevronRight size={15} /></Link></article>
+      <article className="atlas-overview-card atlas-overview-streak"><span><CalendarDays size={18} /></span><p>এই সপ্তাহ</p><h2>{weekStats.sessions}<small>টি study session</small></h2><div className="atlas-week-dots">{weekStats.days.map((day) => <i key={day.date} className={day.minutes ? "is-filled" : ""} title={`${day.date}: ${formatMinutes(day.minutes)}`} />)}</div><small>{formatMinutes(weekStats.minutes)} logged</small></article>
+    </section>
 
-      <section className="planner-main-grid">
-        <article className="planner-glass-card planner-overview-card">
-          <header className="planner-card-header">
-            <div><p><BarChart3 size={18} /> Study Progress Overview</p><span>Actual study logs from the selected period</span></div>
-            <div className="planner-overview-actions">
-              <label className="planner-period-select">
-                <select value={chartDays} onChange={(event) => setChartDays(Number(event.target.value) as 7 | 30)} aria-label="Study chart time range">
-                  <option value="30">Last 30 Days</option>
-                  <option value="7">Last 7 Days</option>
-                </select>
-                <ChevronDown size={14} aria-hidden="true" />
-              </label>
-              <Link href="/manage/analytics">Reports <ArrowRight size={15} /></Link>
-            </div>
-          </header>
-          <div className="planner-overview-body">
-            <ProgressRing progress={progress} />
-            <StudyHistoryChart key={chartDays} series={studySeries} />
-          </div>
-        </article>
+    <section className="atlas-dashboard-grid">
+      <article className="atlas-panel atlas-tasks-panel"><header className="atlas-panel-head"><div><p className="atlas-eyebrow">Task desk</p><h2>খোলা কাজ</h2></div><Link href="/manage/tasks">সব কাজ <ArrowRight size={15} /></Link></header><div className="atlas-task-tabs" role="group" aria-label="Task filter"><button type="button" onClick={() => setTaskFilter("today")} className={taskFilter === "today" ? "is-active" : ""}>আজ</button><button type="button" onClick={() => setTaskFilter("upcoming")} className={taskFilter === "upcoming" ? "is-active" : ""}>পরেরগুলো</button><button type="button" onClick={() => setTaskFilter("all")} className={taskFilter === "all" ? "is-active" : ""}>সব খোলা</button></div>{queue.length ? <div className="atlas-task-list">{queue.map((task) => <article key={task.id} className="atlas-task-row"><button type="button" disabled={busy} className={`atlas-task-check ${taskTone(task, today)}`} onClick={() => void onCompleteTask(task)} aria-label={`${task.title} সম্পন্ন হিসেবে চিহ্নিত করুন`}><CheckCircle2 size={15} /></button><Link href="/manage/tasks"><strong>{task.title}</strong><small>{task.subject_name || task.task_type}</small></Link><b className={`atlas-task-date ${taskTone(task, today)}`}>{taskDateLabel(task, today)}</b></article>)}</div> : <div className="atlas-panel-empty"><CheckCircle2 size={25} /><strong>{taskFilter === "today" ? "আজ আর কোনো খোলা কাজ নেই" : "এই তালিকাটি খালি"}</strong><span>নতুন কাজ যোগ করতে Tasks desk-এ যান।</span></div>}</article>
+      <article className="atlas-panel atlas-routine-panel"><header className="atlas-panel-head"><div><p className="atlas-eyebrow">Routine lane</p><h2>নির্বাচিত দিনের সেশন</h2></div><Link href="/manage/routine">রুটিন <ArrowRight size={15} /></Link></header>{selectedRoutine.length ? <div className="atlas-session-list">{selectedRoutine.slice(0, 5).map((item) => { const current = currentRoutine?.id === item.id; return <Link href="/manage/routine" key={item.id} className={`atlas-session-row${current ? " is-current" : ""}`}><time>{formatTimeRange(item.start_time, item.end_time)}</time><div><strong>{item.title}</strong><small>{item.subject_name || item.category}</small></div>{current && <b>Now</b>}</Link>; })}</div> : <div className="atlas-panel-empty"><CalendarDays size={25} /><strong>এই দিনের কোনো session নেই</strong><span>রুটিন যোগ করলে তা এখানে দেখা যাবে।</span></div>}</article>
+    </section>
 
-        <article className="planner-glass-card planner-plan-card">
-          <header className="planner-card-header">
-            <div><p><CalendarDays size={18} /> {selectedDate && selectedDate === today ? "Today’s Study Plan" : "Study Plan"}</p><span>{selectedDate ? dateLabel(selectedDate, { weekday: "long", day: "numeric", month: "short" }) : "Loading date…"}</span></div>
-            <Link href={planTasks.length > 0 ? "/manage/tasks" : "/manage/routine"}>View all <ArrowRight size={15} /></Link>
-          </header>
-          {planEntries.length > 0 ? (
-            <div className="planner-task-list">
-              {planEntries.map((entry) => {
-                if (entry.kind === "routine") {
-                  const item = entry.item;
-                  return (
-                    <article key={`routine-${item.id}`} className="planner-live-task planner-live-routine">
-                      <span className="planner-routine-icon"><Clock3 size={15} /></span>
-                      <div><strong>{item.title}</strong><small>{formatTimeRange(item.start_time, item.end_time)}{item.category ? ` · ${item.category}` : ""}</small></div>
-                      <Link href="/manage/routine" aria-label={`Open ${item.title}`}><ChevronRight size={16} /></Link>
-                    </article>
-                  );
-                }
+    <section className="atlas-lower-grid">
+      <article className="atlas-panel atlas-goals-panel"><header className="atlas-panel-head"><div><p className="atlas-eyebrow">Quiet momentum</p><h2>বাস্তব হিসাব</h2></div><Link href="/manage/progress">Progress <ArrowRight size={15} /></Link></header><div className="atlas-goal-list">{deskSnapshots.map((item) => <Link key={item.label} href={item.href} className="atlas-goal"><div><strong>{item.label}</strong><span>{item.value}</span></div><p>{item.detail}</p><i className={item.tone} /></Link>)}</div></article>
+      <article className="atlas-panel atlas-recent-panel"><header className="atlas-panel-head"><div><p className="atlas-eyebrow">Study archive</p><h2>সাম্প্রতিক পড়া</h2></div><Link href="/manage/notes">সব নোট <ArrowRight size={15} /></Link></header>{recentLogs.length ? <div className="atlas-recent-list">{recentLogs.map((log) => { const track = resolveStudyTrack(log, subjects); return <Link href="/manage/notes" key={log.id} className="atlas-recent-row"><span className={track === "academic" ? "academic" : "duet"}>{track === "academic" ? <BookOpen size={15} /> : <GraduationCap size={15} />}</span><div><strong>{log.topic}</strong><small>{subjectLabel(subjects, log.subject_id, log.subject_name)} · {formatMinutes(log.actual_minutes)}</small></div><time>{dateLabel(log.study_date, { day: "numeric", month: "short" })}</time></Link>; })}</div> : <div className="atlas-panel-empty"><NotebookPen size={25} /><strong>এখনও কোনো study log নেই</strong><span>একটি session save করলে archive এখানে দেখা যাবে।</span></div>}</article>
+      <article className="atlas-panel atlas-subjects-panel"><header className="atlas-panel-head"><div><p className="atlas-eyebrow">Real time logged</p><h2>বিষয় অনুযায়ী</h2></div><Link href="/manage/analytics">Insights <ArrowRight size={15} /></Link></header>{topSubjects.length ? <div className="atlas-subject-list">{topSubjects.map((subject) => <Link href="/manage/analytics" key={subject.label} className="atlas-subject-line"><span><BookOpen size={15} /></span><div><strong>{subject.label}</strong><small>Saved actual time</small></div><b>{formatMinutes(subject.minutes)}</b></Link>)}</div> : <div className="atlas-panel-empty"><BookOpen size={25} /><strong>কোনো subject data নেই</strong><span>পড়ার session save হলে হিসাব দেখা যাবে।</span></div>}</article>
+    </section>
 
-                const task = entry.item;
-                const complete = isTaskDone(task);
-                return (
-                  <article key={`task-${task.id}`} className={`planner-live-task${complete ? " is-complete" : ""}`}>
-                    <button type="button" disabled={busy || complete} onClick={() => void onCompleteTask(task)} aria-label={complete ? `${task.title} completed` : `${task.title} mark complete`}>
-                      {complete ? <Check size={16} /> : <span />}
-                    </button>
-                    <div><strong>{task.title}</strong><small>{task.task_type}{task.subject_name ? ` · ${task.subject_name}` : ""}</small></div>
-                    {!complete && <Link href="/manage/tasks" aria-label={`Open ${task.title}`}><ChevronRight size={16} /></Link>}
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="planner-empty-state compact"><CalendarDays size={22} /><strong>No study plans for this date</strong><span>Live tasks or routine items for the selected date will appear here.</span><Link href="/manage/routine"><Plus size={14} /> Add routine</Link></div>
-          )}
-          <Link href="/manage/academic" className="planner-continue-study"><CirclePlay size={18} /> Continue Study <ArrowRight size={16} /></Link>
-        </article>
-      </section>
-
-      <section className="planner-bottom-grid">
-        <article className="planner-glass-card planner-subject-card">
-          <header className="planner-card-header"><div><p><BookOpen size={18} /> Subject-wise Study Time</p><span>Only saved actual study time</span></div><Link href="/manage/analytics">View all <ArrowRight size={15} /></Link></header>
-          {subjectStudyTimes.length > 0 ? (
-            <div className="planner-subject-list">
-              {subjectStudyTimes.map((subject, index) => (
-                <article key={subject.name} className={`planner-subject-row tone-${index % 4}`}>
-                  <span className={`planner-subject-badge tone-${index % 4}`}><BookOpen size={16} /></span>
-                  <div><strong>{subject.name}</strong><span className="planner-subject-time-label">Saved actual study time</span></div>
-                  <span className="planner-subject-duration" aria-label={`${formatMinutes(subject.minutes)} logged`}>{formatMinutes(subject.minutes)}</span>
-                </article>
-              ))}
-            </div>
-          ) : <div className="planner-empty-state mini"><BookOpen size={21} /><strong>কোনো subject study data নেই</strong><Link href="/manage/academic">পড়া যোগ করো <ArrowRight size={14} /></Link></div>}
-        </article>
-
-        <article className="planner-glass-card planner-schedule-card">
-          <header className="planner-card-header"><div><p><CalendarClock size={18} /> Upcoming Schedule</p><span>Next live routine items</span></div><Link href="/manage/routine">View all <ArrowRight size={15} /></Link></header>
-          {upcoming.length > 0 ? (
-            <div className="planner-schedule-list">
-              {upcoming.map((item, index) => (
-                <article key={`${item.id}-${item.dateKey}`}>
-                  <time><strong>{dateFromKey(item.dateKey).getUTCDate()}</strong><span>{dateLabel(item.dateKey, { month: "short" })}</span></time>
-                  <i className={`schedule-dot tone-${index % 4}`} />
-                  <div><strong>{item.title}</strong><span>{formatTimeRange(item.start_time, item.end_time)}</span></div>
-                </article>
-              ))}
-            </div>
-          ) : <div className="planner-empty-state mini"><CalendarClock size={21} /><strong>কোনো upcoming schedule নেই</strong><Link href="/manage/routine">রুটিন সাজাও <ArrowRight size={14} /></Link></div>}
-        </article>
-
-        <article className="planner-glass-card planner-tools-card">
-          <header className="planner-card-header"><div><p><Sparkles size={18} /> Quick Tools</p><span>Use your existing planner tools</span></div></header>
-          <div className="planner-tool-grid">
-            <Link href="/manage/notes" className="tool-note"><NotebookPen size={22} /><span>Add Note</span></Link>
-            <Link href="/manage/routine" className="tool-plan"><CalendarDays size={22} /><span>Update Plan</span></Link>
-            <Link href="/manage/analytics" className="tool-reports"><BarChart3 size={22} /><span>View Reports</span></Link>
-            <Link href="/manage/settings" className="tool-settings"><Settings size={22} /><span>Settings</span></Link>
-          </div>
-        </article>
-      </section>
-
-      <PlannerSettingsPanel id="planner-settings" logs={logs} busy={busy} onRestored={onRestored} onReviewed={onReviewed} />
-    </div>
-  );
+    <PlannerSettingsPanel id="planner-settings" logs={logs} busy={busy} onRestored={onRestored} onReviewed={onReviewed} />
+  </div>;
 }
