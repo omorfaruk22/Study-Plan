@@ -8,7 +8,7 @@ export default function App() {
   return (
     <>
       <StudyPlannerApp />
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
     </>
   );
 }

@@ -96,14 +96,8 @@ function withoutDeletedItem(workspace: OwnerWorkspaceData, collection: OwnerColl
 
 function PlannerLoading() {
   return (
-    <main className="planner-loading-screen" aria-label="Dashboard loading">
-      <div className="planner-loading-sidebar" />
-      <div className="planner-loading-main">
-        <div className="planner-loading-top" />
-        <div className="planner-loading-hero" />
-        <div className="planner-loading-stats"><i /><i /><i /><i /></div>
-        <div className="planner-loading-grid"><i /><i /><i /></div>
-      </div>
+    <main className="atlas-loading" aria-label="Workspace loading">
+      <div><i /><strong>তোমার study desk প্রস্তুত হচ্ছে</strong><span>সংরক্ষিত তথ্য নিরাপদে লোড করা হচ্ছে…</span></div>
     </main>
   );
 }
@@ -116,7 +110,7 @@ export default function ManageWorkspace({ activeTab, profile }: ManageWorkspaceP
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<{ collection: OwnerCollection; id: string; itemName: string } | null>(null);
 
@@ -130,20 +124,21 @@ export default function ManageWorkspace({ activeTab, profile }: ManageWorkspaceP
   }, []);
 
   useEffect(() => {
-    setDarkMode(window.localStorage.getItem("study-plan:dark-mode") !== "false");
+    setDarkMode(window.localStorage.getItem("study-plan:dark-mode") === "true");
     setThemeReady(true);
   }, []);
 
   useEffect(() => {
     if (!themeReady) return;
-    document.body.classList.toggle("planner-light", !darkMode);
-    document.body.classList.toggle("theme-dark-green", darkMode);
+    // The visual mode belongs to the isolated Atlas workspace shell. Keeping
+    // legacy classes off body prevents older global styles from leaking into
+    // the redesigned authenticated surface.
+    document.body.classList.remove("planner-light", "theme-dark-green");
     window.localStorage.setItem("study-plan:dark-mode", String(darkMode));
   }, [darkMode, themeReady]);
 
   useEffect(() => () => {
-    document.body.classList.remove("planner-light");
-    document.body.classList.add("theme-dark-green");
+    document.body.classList.remove("planner-light", "theme-dark-green");
   }, []);
 
   useEffect(() => {

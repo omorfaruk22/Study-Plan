@@ -112,9 +112,25 @@ export function todayRoutine(routine: RoutineItem[], now = new Date()) {
 }
 
 export function nextRoutine(routine: RoutineItem[], now = new Date()) {
-  const items = todayRoutine(routine, now);
+  const today = dhakaDateKey(now);
   const current = dhakaNowParts(now).minutes;
-  return items.find((item) => (minutesFromTime(item.start_time) || -1) >= current) || items[0] || null;
+
+  // Never fall back to the first session after it has already finished. Look
+  // ahead through the real saved weekly routine instead.
+  for (let offset = 0; offset < 7; offset += 1) {
+    const dateKey = addDaysToDateKey(today, offset);
+    const weekday = weekdayForDateKey(dateKey);
+    if (!weekday) continue;
+    const candidates = routine
+      .filter((item) => routineMatchesDay(item.day || "", weekday))
+      .map((item) => ({ item, minutes: minutesFromTime(item.start_time) }))
+      .filter((entry): entry is { item: RoutineItem; minutes: number } => entry.minutes !== null)
+      .filter((entry) => offset > 0 || entry.minutes > current)
+      .sort((first, second) => first.minutes - second.minutes || (Number(first.item.sort_order) || 0) - (Number(second.item.sort_order) || 0));
+    if (candidates[0]) return candidates[0].item;
+  }
+
+  return null;
 }
 
 export function dueReviews(logs: StudyLog[], dateKey = dhakaDateKey()) {
@@ -124,7 +140,7 @@ export function dueReviews(logs: StudyLog[], dateKey = dhakaDateKey()) {
 }
 
 export function isDone(status?: string | null) {
-  return /^(completed|complete|done|finished|সম্পন্ন)$/i.test((status || "").trim());
+  return /^(completed|complete|done|finished|সম্পন্ন|জমা হয়েছে|জমা হয়েছে)$/i.test((status || "").trim());
 }
 
 export function isOpenTask(status?: string | null) {

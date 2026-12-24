@@ -3,26 +3,19 @@ import { ArrowRight, BookOpenCheck, Sparkles } from "lucide-react";
 
 export default function StudyHero() {
   return (
-    <section className="public-hero" aria-labelledby="public-hero-title">
-      <div className="public-hero-image" aria-hidden="true" />
-      <div className="public-hero-rings" aria-hidden="true"><i /><i /></div>
-      <div className="public-hero-content">
-        <p className="public-hero-kicker"><Sparkles size={16} /> Your Personal Study Planner</p>
-        <h1 id="public-hero-title">
-          আমার পড়াশোনা,<br />
-          <em>আমার পরিকল্পনায়!</em>
-        </h1>
-        <p className="public-hero-description">
-          নিজের পড়াশোনাকে করুন আরও সংগঠিত, আরও কার্যকর এবং আরও লক্ষ্যভিত্তিক।
-        </p>
-        <div className="public-hero-actions">
-          <Link href="#routine" className="public-hero-primary">
-            <BookOpenCheck size={18} /> আজকের রুটিন দেখুন <ArrowRight size={16} />
-          </Link>
-          <a href="#about" className="public-hero-secondary">
-            বিস্তারিত জানুন
-          </a>
+    <section className="journal-hero" aria-labelledby="public-hero-title">
+      <div className="journal-hero-copy">
+        <p className="journal-kicker"><Sparkles size={15} /> Personal study desk</p>
+        <h1 id="public-hero-title">পড়ার পরিকল্পনা,<br /><em>নিজের ছন্দে।</em></h1>
+        <p>কোনো জটিলতা নয়—তোমার সংরক্ষিত রুটিন, বিষয় ও পড়ার অগ্রগতি গুছিয়ে দেখতে একটি শান্ত, ব্যক্তিগত জায়গা।</p>
+        <div className="journal-hero-actions">
+          <Link href="#routine" className="journal-hero-primary"><BookOpenCheck size={17} /> রুটিন দেখুন <ArrowRight size={15} /></Link>
+          <a href="#about" className="journal-hero-secondary">কীভাবে কাজ করে</a>
         </div>
+      </div>
+      <div className="journal-hero-art" aria-hidden="true">
+        <i className="journal-hero-orbit" />
+        <div className="journal-hero-notebook"><strong>আজকের লক্ষ্য</strong><span /><span /><span /><span /></div>
       </div>
     </section>
   );

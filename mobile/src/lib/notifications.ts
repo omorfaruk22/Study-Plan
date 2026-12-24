@@ -42,7 +42,7 @@ async function createAndroidChannel() {
     name: "Study reminders",
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 180, 120, 180],
-    lightColor: "#00E676",
+    lightColor: "#08784A",
     sound: "default",
   });
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./redesign.css";
 export const metadata: Metadata = {
   title: "Faruk Study Manager | Personal Study Planner",
   description: "A personal study management website for routine, daily study logs, subjects and deadlines.",
@@ -12,15 +13,15 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
-  appleWebApp: { capable: true, title: "StudyPlan", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "StudyPlan", statusBarStyle: "default" },
   robots: { index: true, follow: true }
 };
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050b07",
+  themeColor: "#f6f4ea",
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="bn"><body className="theme-dark-green">{children}</body></html>;
+  return <html lang="bn"><body>{children}</body></html>;
 }
