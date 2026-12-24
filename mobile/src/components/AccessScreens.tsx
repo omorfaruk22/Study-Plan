@@ -33,7 +33,7 @@ function Feature({ icon, text }: { icon: Parameters<typeof Icon>[0]["name"]; tex
 const styles = StyleSheet.create({
   shell: { flex: 1, padding: 23, justifyContent: "center", overflow: "hidden" },
   ringOne: { position: "absolute", width: 330, height: 330, borderRadius: 165, right: -190, top: -120, borderWidth: 1, borderColor: "rgba(232,247,213,0.25)" },
-  ringTwo: { position: "absolute", width: 270, height: 270, borderRadius: 135, left: -170, bottom: -105, borderWidth: 22, borderColor: "rgba(184,235,112,0.10)" },
+  ringTwo: { position: "absolute", width: 270, height: 270, borderRadius: 135, left: -170, bottom: -105, borderWidth: 22, borderColor: "rgba(201,227,162,0.07)" },
   paperFold: { position: "absolute", width: 170, height: 170, right: -76, bottom: 48, backgroundColor: "rgba(255,253,247,0.07)", transform: [{ rotate: "31deg" }] },
   center: { alignItems: "center", gap: 19 }, loading: { color: "#D5EAD7", fontSize: 13, fontWeight: "700" },
   gate: { gap: 16, maxWidth: 430, alignSelf: "center", width: "100%" }, brandScene: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 89 }, intro: { gap: 10 }, title: { color: colors.paper, fontSize: 31, fontWeight: "900", letterSpacing: -1.0, lineHeight: 36 }, body: { color: "#CCE2D0", fontSize: 13, lineHeight: 21, maxWidth: 360 },
