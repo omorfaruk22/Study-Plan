@@ -13,7 +13,7 @@ const items: { screen: AppScreen; label: string; icon: IconName }[] = [
 
 export function BottomNavigation({ active, onChange }: { active: AppScreen; onChange: (screen: AppScreen) => void }) {
   const selected = active === "notes" || active === "progress" ? "settings" : active;
-  return <View pointerEvents="box-none" style={styles.wrap}><View style={styles.nav}>{items.map((item) => { const isActive = item.screen === selected; return <Pressable key={item.screen} onPress={() => onChange(item.screen)} style={({ pressed }) => [styles.item, isActive && styles.itemActive, pressed && styles.pressed]} accessibilityRole="tab" accessibilityState={{ selected: isActive }}><View style={[styles.iconSlot, isActive && styles.iconSlotActive]}><Icon name={item.icon} size={19} color={isActive ? colors.paper : colors.textMuted} /></View><Text style={[styles.label, isActive && styles.labelActive]}>{item.label}</Text></Pressable>; })}</View></View>;
+  return <View pointerEvents="box-none" style={styles.wrap}><View style={styles.nav}>{items.map((item) => { const isActive = item.screen === selected; return <Pressable key={item.screen} onPress={() => onChange(item.screen)} style={({ pressed }) => [styles.item, isActive && styles.itemActive, pressed && styles.pressed]} accessibilityRole="tab" accessibilityState={{ selected: isActive }}><View style={[styles.iconSlot, isActive && styles.iconSlotActive]}><Icon name={item.icon} size={19} color={isActive ? colors.onPrimary : colors.textMuted} /></View><Text style={[styles.label, isActive && styles.labelActive]}>{item.label}</Text></Pressable>; })}</View></View>;
 }
 
 const styles = StyleSheet.create({

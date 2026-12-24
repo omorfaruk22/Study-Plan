@@ -179,9 +179,9 @@ export default function DailyStudyChart({ logs }: { logs: StudyLog[] }) {
               aria-label="নির্বাচিত সময়কালের পড়ার সময়ের বার চার্ট"
               className="block max-w-none"
             >
-              <line x1="10" y1="78" x2={chartWidth - 10} y2="78" stroke="#254333" strokeDasharray="4 5" />
-              <line x1="10" y1="119" x2={chartWidth - 10} y2="119" stroke="#254333" strokeDasharray="4 5" />
-              <line x1="10" y1={baseline} x2={chartWidth - 10} y2={baseline} stroke="#375642" />
+              <line x1="10" y1="78" x2={chartWidth - 10} y2="78" stroke="var(--atlas-chart-grid)" strokeDasharray="4 5" />
+              <line x1="10" y1="119" x2={chartWidth - 10} y2="119" stroke="var(--atlas-chart-grid)" strokeDasharray="4 5" />
+              <line x1="10" y1={baseline} x2={chartWidth - 10} y2={baseline} stroke="var(--atlas-chart-baseline)" />
               {points.map((point, index) => {
                 const x = 10 + index * step + (step - barWidth) / 2;
                 const barHeight = point.minutes > 0 ? Math.max((point.minutes / maxMinutes) * plotHeight, 3) : 2;
@@ -196,12 +196,12 @@ export default function DailyStudyChart({ logs }: { logs: StudyLog[] }) {
                       width={barWidth}
                       height={barHeight}
                       rx="7"
-                      fill={point.minutes > 0 ? "#22c55e" : "#254331"}
+                      fill={point.minutes > 0 ? "var(--atlas-chart-fill)" : "var(--atlas-chart-empty)"}
                     />
-                    <text x={x + barWidth / 2} y={Math.max(y - 7, 15)} textAnchor="middle" fill="#c4f0cc" fontSize="10" fontWeight="700">
+                    <text x={x + barWidth / 2} y={Math.max(y - 7, 15)} textAnchor="middle" fill="var(--atlas-chart-value)" fontSize="10" fontWeight="700">
                       {point.minutes}
                     </text>
-                    <text x={x + barWidth / 2} y="184" textAnchor="middle" fill="#91aa98" fontSize="10">
+                    <text x={x + barWidth / 2} y="184" textAnchor="middle" fill="var(--atlas-chart-label)" fontSize="10">
                       {point.label}
                     </text>
                   </g>

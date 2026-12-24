@@ -126,7 +126,7 @@ export default function CurrentRoutinePanel({ routine, subjects }: CurrentRoutin
 
   return (
     <aside className="planner-routine-live card relative h-full overflow-hidden p-4 sm:p-5">
-      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-green-500 via-lime-400 to-emerald-500" />
+      <div className="planner-routine-live-stripe absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-green-500 via-lime-400 to-emerald-500" />
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[.16em] text-green-500">
@@ -148,7 +148,7 @@ export default function CurrentRoutinePanel({ routine, subjects }: CurrentRoutin
         <CalendarDays size={13} /> {clock ? `${clock.day} · ${clock.dateLabel}` : "সময় যাচাই হচ্ছে..."}
       </p>
 
-      <div className="relative mt-4 overflow-hidden rounded-2xl border border-green-500/20 bg-gradient-to-br from-green-950/80 via-green-900/60 to-emerald-900/30 p-4 text-white">
+      <div className="planner-routine-live-focus relative mt-4 overflow-hidden rounded-2xl border border-green-500/20 bg-gradient-to-br from-green-950/80 via-green-900/60 to-emerald-900/30 p-4 text-white">
         <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-lime-400/10 blur-2xl" />
         <div className="relative">
           {activeItem ? (

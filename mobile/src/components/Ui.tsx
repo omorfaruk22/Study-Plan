@@ -14,7 +14,7 @@ export function Button({ label, onPress, icon, variant = "primary", disabled, co
     disabled={disabled}
     style={({ pressed }) => [styles.button, compact && styles.buttonCompact, isPrimary && styles.buttonPrimary, variant === "ghost" && styles.buttonGhost, isDanger && styles.buttonDanger, disabled && styles.disabled, pressed && !disabled && styles.pressed]}
   >
-    {icon && <Icon name={icon} size={compact ? 15 : 17} color={isPrimary ? colors.paper : isDanger ? colors.danger : colors.primary} />}
+    {icon && <Icon name={icon} size={compact ? 15 : 17} color={isPrimary ? colors.onPrimary : isDanger ? colors.danger : colors.primary} />}
     <Text style={[styles.buttonText, compact && styles.buttonTextCompact, isPrimary && styles.buttonTextPrimary, isDanger && styles.buttonTextDanger]}>{label}</Text>
   </Pressable>;
 }
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   buttonGhost: { borderColor: colors.borderBright, backgroundColor: colors.paperWarm },
   buttonDanger: { borderColor: "#E5B8BC", backgroundColor: colors.dangerSoft },
   disabled: { opacity: 0.43 }, pressed: { transform: [{ scale: 0.98 }], opacity: 0.84 },
-  buttonText: { color: colors.primary, fontSize: 13, fontWeight: "800" }, buttonTextCompact: { fontSize: 11 }, buttonTextPrimary: { color: colors.paper }, buttonTextDanger: { color: colors.danger },
+  buttonText: { color: colors.primary, fontSize: 13, fontWeight: "800" }, buttonTextCompact: { fontSize: 11 }, buttonTextPrimary: { color: colors.onPrimary }, buttonTextDanger: { color: colors.danger },
   sectionHeader: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }, sectionCopy: { flexShrink: 1, gap: 3 }, eyebrow: { color: colors.primary, fontSize: 9, letterSpacing: 1.3, fontWeight: "900", textTransform: "uppercase" }, sectionTitle: { color: colors.text, fontSize: 20, fontWeight: "900", letterSpacing: -0.35 },
   panel: { backgroundColor: colors.panelGlass, borderWidth: 1, borderColor: colors.border, borderRadius: radii.large, padding: 16, ...shadow },
   pill: { minHeight: 25, paddingHorizontal: 9, borderRadius: radii.pill, flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", borderWidth: 1 },
